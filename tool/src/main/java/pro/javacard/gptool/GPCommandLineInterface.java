@@ -45,6 +45,12 @@ abstract class GPCommandLineInterface {
     protected static OptionSpec<Void> OPT_DEBUG = parser.acceptsAll(Arrays.asList("d", "debug"), "Show PC/SC and APDU trace");
     protected static OptionSpec<Void> OPT_S16 = parser.accepts("s16", "Use SCP03 S16 mode");
 
+    protected static OptionSpec<String> OPT_BIBO_URI = parser.accepts("bibo-uri", "Use custom BIBO transport URI")
+            .withRequiredArg()
+            .describedAs("uri");
+
+    protected static OptionSpec<Void> OPT_SIMULATOR = parser.accepts("simulator", "Use TCP simulator transport");
+
     protected static OptionSpec<Void> OPT_VERBOSE = parser.acceptsAll(Arrays.asList("v", "verbose"), "Be verbose about operations");
     protected static OptionSpec<String> OPT_READER = parser.acceptsAll(Arrays.asList("r", "reader"), "Use specific reader").withOptionalArg()
             .describedAs("reader");

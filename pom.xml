@@ -318,9 +318,11 @@
             <activation>
                 <jdk>[21,)</jdk>
             </activation>
+<!--
             <modules>
                 <module>nextgen</module>
             </modules>
+-->
         </profile>
         <profile>
             <id>ide</id>

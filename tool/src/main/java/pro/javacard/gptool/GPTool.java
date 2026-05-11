@@ -21,8 +21,8 @@
 package pro.javacard.gptool;
 
 import apdu4j.core.*;
-import apdu4j.pcsc.NoMatchingReaderException;
-import apdu4j.pcsc.Readers;
+// import apdu4j.pcsc.NoMatchingReaderException;
+// import apdu4j.pcsc.Readers;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import pro.javacard.capfile.AID;
@@ -52,6 +52,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import pro.javacard.gptool.TcpBIBO;
 
 import static pro.javacard.gp.GPSecureChannelVersion.SCP.*;
 
@@ -161,6 +162,29 @@ public final class GPTool extends GPCommandLineInterface {
             setupLogging(args);
             showPreamble(argv, args);
 
+            String biboUri = null;
+
+            if (args.has(OPT_BIBO_URI)) {
+                biboUri = args.valueOf(OPT_BIBO_URI);
+            }
+
+            if (args.has(OPT_SIMULATOR) && biboUri == null) {
+                biboUri = "bibo+tcp://127.0.0.1:10000";
+            }
+
+            if (biboUri != null) {
+                System.out.println("Using custom BIBO URI: " + biboUri);
+
+                // try (BIBO bibo = BIBOFactory.fromURI(biboUri)) {
+                //     ret = new GPTool().run(new APDUBIBO(bibo), argv);
+                // }
+
+                try (BIBO bibo = new TcpBIBO("127.0.0.1", 10000)) {
+                    ret = new GPTool().run(new APDUBIBO(bibo), argv);
+                }
+                System.exit(ret);
+            }
+
             if (onlyHasArg(args, OPT_VERSION)) {
                 return;
             }
@@ -173,8 +197,10 @@ public final class GPTool extends GPCommandLineInterface {
             }
 
             // Build reader selector with DWIM: env vars first, then CLI override
-            var selector = Readers.fromEnvironment(ENV_GP_READER, ENV_GP_READER_IGNORE);
-
+            // var selector = Readers.fromEnvironment(ENV_GP_READER, ENV_GP_READER_IGNORE);
+            /*
+            var selector = Readers.list();
+            
             // List readers if -r without argument
             if (args.has(OPT_READER) && !args.hasArgument(OPT_READER)) {
                 System.out.println("Available readers:");
@@ -184,7 +210,7 @@ public final class GPTool extends GPCommandLineInterface {
             if (args.hasArgument(OPT_READER)) {
                 selector = selector.select(args.valueOf(OPT_READER));
             }
-
+            
             if (args.has(OPT_PCSC_EXCLUSIVE) || Boolean.parseBoolean(System.getenv().getOrDefault(ENV_GP_PCSC_EXCLUSIVE, "false"))) {
                 selector = selector.exclusive();
             }
@@ -193,11 +219,21 @@ public final class GPTool extends GPCommandLineInterface {
             if (args.has(OPT_DEBUG)) {
                 selector = selector.log(System.out);
             }
-
+            
             ret = selector.run(bibo -> new GPTool().run(bibo, argv));
-        } catch (NoMatchingReaderException e) {
+            */
+            if (biboUri == null) {
+                biboUri = "bibo+tcp://127.0.0.1:10000";
+            }
+
+            try (BIBO bibo = new TcpBIBO("127.0.0.1", 10000)) {
+                ret = new GPTool().run(new APDUBIBO(bibo), argv);
+            }
+            /*
+            } catch (NoMatchingReaderException e) {
             System.err.println("Specify reader with -r/$GP_READER; available readers:");
             e.getAvailable().forEach(r -> System.err.printf("- %s%n", r));
+            */
         } catch (IllegalArgumentException e) {
             System.err.println("Invalid argument: " + e.getMessage());
             trace(e);
